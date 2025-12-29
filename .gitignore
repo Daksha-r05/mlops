@@ -34,3 +34,8 @@ Thumbs.db
 data/*
 !data/*.dvc
 
+# Training results
+runs/
+*.pt
+!requirements.txt
+

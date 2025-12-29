@@ -116,9 +116,102 @@ mlops/
 - `dvc remove <path>` - Stop tracking a file/directory
 - `dvc repro` - Reproduce a pipeline (if using DVC pipelines)
 
+## Training and Inference
+
+### Training a YOLOv8 Model
+
+1. **Install training dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Train the model:**
+   ```bash
+   # Basic training (uses YOLOv8n - nano model)
+   python train.py
+   
+   # Custom training options
+   python train.py --model s --epochs 50 --batch 32
+   
+   # Available model sizes: n (nano), s (small), m (medium), l (large), x (xlarge)
+   ```
+
+3. **Training options:**
+   ```bash
+   python train.py --help  # See all available options
+   ```
+
+   Common options:
+   - `--model`: Model size (n, s, m, l, x) - default: n
+   - `--epochs`: Number of training epochs - default: 100
+   - `--batch`: Batch size - default: 16
+   - `--imgsz`: Image size - default: 640
+   - `--device`: Device (cpu, cuda, mps) - default: auto-detect
+
+4. **Training results:**
+   - Trained models are saved to `runs/detect/football-players-detection/`
+   - Best model: `runs/detect/football-players-detection/weights/best.pt`
+   - Last checkpoint: `runs/detect/football-players-detection/weights/last.pt`
+   - Training plots and metrics are saved in the same directory
+
+### Running Inference
+
+1. **Run inference on an image:**
+   ```bash
+   python inference.py --model runs/detect/football-players-detection/weights/best.pt --source path/to/image.jpg
+   ```
+
+2. **Run inference on a video:**
+   ```bash
+   python inference.py --model runs/detect/football-players-detection/weights/best.pt --source path/to/video.mp4
+   ```
+
+3. **Run inference on a directory of images:**
+   ```bash
+   python inference.py --model runs/detect/football-players-detection/weights/best.pt --source path/to/images/
+   ```
+
+4. **Inference options:**
+   ```bash
+   python inference.py --help  # See all available options
+   ```
+
+   Common options:
+   - `--model`: Path to trained model weights (.pt file) - required
+   - `--source`: Path to image, video, or directory - required
+   - `--conf`: Confidence threshold (0-1) - default: 0.25
+   - `--save`: Save results - default: True
+   - `--show`: Display results (requires display)
+   - `--save-txt`: Save results as text files
+   - `--save-conf`: Save confidence scores in text files
+
+5. **Inference results:**
+   - Results are saved to `runs/detect/predict/`
+   - Annotated images/videos with bounding boxes
+   - Optional: Text files with detection coordinates
+
+### Quick Start - Full Workflow
+
+```bash
+# 1. Setup (if not already done)
+source venv/bin/activate
+export ROBOFLOW_API_KEY='your-api-key'
+./setup.sh
+
+# 2. Install training dependencies
+pip install -r requirements.txt
+
+# 3. Train the model
+python train.py --epochs 50
+
+# 4. Run inference
+python inference.py --model runs/detect/football-players-detection/weights/best.pt --source data/football-players-detection/test/images/0.jpg
+```
+
 ## Notes
 
 - The actual dataset files are stored in `.dvc/cache/` and are not committed to Git
 - Only the `.dvc` metadata files are committed to Git
 - The dataset directory is automatically added to `.gitignore` by DVC
+- Training results (runs/) should be added to `.gitignore` if they get large
 
