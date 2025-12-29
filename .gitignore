@@ -1,0 +1,36 @@
+# DVC
+.dvc/cache
+.dvc/tmp
+.dvc/state
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (tracked by DVC, not Git)
+# But allow .dvc files to be tracked
+data/*
+!data/*.dvc
+
