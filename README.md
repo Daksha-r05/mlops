@@ -47,6 +47,15 @@ You have two options:
 1. Visit the dataset page: https://universe.roboflow.com/roboflow-jvuqo/football-players-detection-3zvbc/dataset/1
 2. Download the dataset manually
 3. Extract it to `data/football-players-detection/` directory
+4. Run the helper script to add it to DVC:
+   ```bash
+   ./add_to_dvc.sh
+   ```
+
+**Note**: If you get an "API key does not exist" error, make sure you:
+- Have a valid Roboflow account
+- Copied the API key from Account → Roboflow Keys (not from the URL)
+- The API key starts with `rf_` and is the full key
 
 ### 3. Add Dataset to DVC
 

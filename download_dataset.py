@@ -12,8 +12,13 @@ try:
     from roboflow import Roboflow
 except ImportError:
     print("Installing roboflow package...")
-    os.system(f"{sys.executable} -m pip install roboflow")
-    from roboflow import Roboflow
+    os.system(f"{sys.executable} -m pip install --user roboflow")
+    try:
+        from roboflow import Roboflow
+    except ImportError:
+        print("Failed to import roboflow. Please install it manually:")
+        print(f"  {sys.executable} -m pip install --user roboflow")
+        sys.exit(1)
 
 def download_dataset(api_key=None, workspace="roboflow-jvuqo", project="football-players-detection-3zvbc", version=1):
     """
