@@ -3,6 +3,43 @@
 
 set -e
 
+# Get the script's directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Detect Python executable (prefer venv's python if in venv or local venv exists)
+VENV_PYTHON=""
+if [ -n "$VIRTUAL_ENV" ]; then
+    # Use the activated virtual environment
+    if [ -f "$VIRTUAL_ENV/bin/python" ]; then
+        VENV_PYTHON="$VIRTUAL_ENV/bin/python"
+    elif [ -f "$VIRTUAL_ENV/bin/python3" ]; then
+        VENV_PYTHON="$VIRTUAL_ENV/bin/python3"
+    fi
+elif [ -f "$SCRIPT_DIR/venv/bin/python" ]; then
+    # Check for local venv directory
+    VENV_PYTHON="$SCRIPT_DIR/venv/bin/python"
+elif [ -f "$SCRIPT_DIR/venv/bin/python3" ]; then
+    VENV_PYTHON="$SCRIPT_DIR/venv/bin/python3"
+fi
+
+if [ -n "$VENV_PYTHON" ]; then
+    PYTHON_CMD="$VENV_PYTHON"
+    echo "Using virtual environment Python: $PYTHON_CMD"
+else
+    # Not in venv, use python3
+    if command -v python3 &> /dev/null; then
+        PYTHON_CMD=python3
+    elif command -v python &> /dev/null; then
+        PYTHON_CMD=python
+    else
+        echo "Error: Python not found. Please install Python 3."
+        exit 1
+    fi
+fi
+
+# Use Python's pip module to ensure we use the correct pip
+PIP_CMD="$PYTHON_CMD -m pip"
+
 echo "=========================================="
 echo "Football Players Detection Dataset Setup"
 echo "=========================================="
@@ -11,13 +48,16 @@ echo ""
 # Check if DVC is installed
 if ! command -v dvc &> /dev/null; then
     echo "DVC is not installed. Installing..."
-    pip install dvc
+    $PIP_CMD install dvc
 fi
 
 # Check if roboflow is installed
-if ! python -c "import roboflow" 2>/dev/null; then
+echo "Checking for roboflow with: $PYTHON_CMD"
+if $PYTHON_CMD -c "import roboflow" >/dev/null 2>&1; then
+    echo "Roboflow package is already installed."
+else
     echo "Roboflow package is not installed. Installing..."
-    pip install roboflow
+    $PIP_CMD install roboflow
 fi
 
 # Check for API key
@@ -44,7 +84,7 @@ mkdir -p data
 # Download dataset
 echo ""
 echo "Downloading dataset..."
-python download_dataset.py
+$PYTHON_CMD download_dataset.py
 
 # Check if dataset was downloaded
 if [ -d "data/football-players-detection" ] && [ "$(ls -A data/football-players-detection)" ]; then
